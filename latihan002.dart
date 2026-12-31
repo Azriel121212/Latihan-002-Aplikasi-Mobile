@@ -1,50 +1,34 @@
 void main() {
-  // Case 1
-  int belanja1 = 80000;
-  bool member1 = false;
-
-  print("Skenario 1");  // Menampilkan judul skenario
-  print("Total Belanja: Rp$belanja1"); // Menampilkan total belanja
-  print("Member: $member1"); // Menampilkan status pelanggan, apakah member atau bukan
-  print("Total Bayar: Rp${hitungTotalBayar(belanja1, member1)}"); // Menghitung dan menampilkan total yang harus dibayar setelah diskon
-
-  print(""); // Spasi kosong untuk memisahkan output (Biar rapih)
-
-  // Case 2
-  int belanja2 = 150000;
-  bool member2 = false;
-
-  print("Skenario 2");
-  print("Total Belanja: Rp$belanja2");
-  print("Member: $member2");
-  print("Total Bayar: Rp${hitungTotalBayar(belanja2, member2)}");
-
-  print("");
-
-  // Case 3
-  int belanja3 = 150000;
-  bool member3 = true;
-
-  print("Skenario 3");
-  print("Total Belanja: Rp$belanja3");
-  print("Member: $member3");
-  print("Total Bayar: Rp${hitungTotalBayar(belanja3, member3)}");
-
-  print("");
-
-  // Case 4
-  int belanja4 = 300000;
-  bool member4 = true;
-
-  print("Skenario 4");
-  print("Total Belanja: Rp$belanja4");
-  print("Member: $member4");
-  print("Total Bayar: Rp${hitungTotalBayar(belanja4, member4)}");
+  tampilkanSkenario(1, 80000, false);
+  tampilkanSkenario(2, 150000, false);
+  tampilkanSkenario(3, 150000, true);
+  tampilkanSkenario(4, 300000, true);
 }
 
+void tampilkanSkenario(int nomor, int totalBelanja, bool member) {
+  int persenDiskon = hitungPersenDiskon(totalBelanja, member);
+  int potongan = hitungPotongan(totalBelanja, persenDiskon);
+  int totalBayar = hitungTotalBayar(totalBelanja, member);
+
+  print("Skenario $nomor");
+  print("Total Belanja: ${formatRupiah(totalBelanja)}");
+  print("Member: ${member ? 'Ya' : 'Tidak'}");
+  print("Persen Diskon: $persenDiskon%");
+  print("Potongan: ${formatRupiah(potongan)}");
+  print("Total Bayar: ${formatRupiah(totalBayar)}");
+  print("");
+}
 
 // Fungsi untuk menentukan persentase diskon
 int hitungPersenDiskon(int totalBelanja, bool member) {
+  if (totalBelanja < 0) {
+    throw ArgumentError.value(
+      totalBelanja,
+      'totalBelanja',
+      'Total belanja tidak boleh negatif',
+    );
+  }
+
   int persenDiskon = 0;
 
   // BR-01
@@ -59,17 +43,26 @@ int hitungPersenDiskon(int totalBelanja, bool member) {
     }
   }
 
-  // Jika total belanja < 100.000, tidak ada diskon
-  else {
-    persenDiskon = 0;
-  }
-
   return persenDiskon;
 }
 
-
 // Fungsi untuk menghitung nominal potongan
 int hitungPotongan(int totalBelanja, int persenDiskon) {
+  if (totalBelanja < 0) {
+    throw ArgumentError.value(
+      totalBelanja,
+      'totalBelanja',
+      'Total belanja tidak boleh negatif',
+    );
+  }
+  if (persenDiskon < 0 || persenDiskon > 100) {
+    throw ArgumentError.value(
+      persenDiskon,
+      'persenDiskon',
+      'Persen diskon harus antara 0 sampai 100',
+    );
+  }
+
   int potongan = totalBelanja * persenDiskon ~/ 100;
 
   // BR-03
@@ -81,7 +74,6 @@ int hitungPotongan(int totalBelanja, int persenDiskon) {
   return potongan;
 }
 
-
 // Fungsi untuk menghitung total bayar
 int hitungTotalBayar(int totalBelanja, bool member) {
   // Hitung persentase diskon
@@ -91,4 +83,14 @@ int hitungTotalBayar(int totalBelanja, bool member) {
   int potongan = hitungPotongan(totalBelanja, persenDiskon);
 
   return totalBelanja - potongan;
+}
+
+String formatRupiah(int nilai) {
+  String angka = nilai.toString();
+  String hasil = '';
+  while (angka.length > 3) {
+    hasil = '.${angka.substring(angka.length - 3)}$hasil';
+    angka = angka.substring(0, angka.length - 3);
+  }
+  return 'Rp$angka$hasil';
 }
